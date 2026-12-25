@@ -1,0 +1,36 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows EXE
+        run: npm run dist
+
+      - name: Upload EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Akylly-Musteri-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
